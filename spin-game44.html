@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spin & Win</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: white;
+  text-align: center;
+  padding: 20px;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  background: #111;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+
+h1 {
+  color: #00ffcc;
+}
+
+.wheel {
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  border: 10px solid #00ffcc;
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: bold;
+  transition: transform 4s ease-out;
+  background: #000;
+}
+
+button {
+  background: #00ffcc;
+  color: #000;
+  border: none;
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+button:hover {
+  background: #00ccaa;
+}
+
+.form-box {
+  display: none;
+  margin-top: 20px;
+}
+
+input {
+  width: 90%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 5px;
+  border: none;
+}
+
+.popup {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-content {
+  background: #111;
+  padding: 25px;
+  border-radius: 10px;
+  max-width: 300px;
+}
+
+.disclaimer {
+  font-size: 12px;
+  color: #ccc;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🎡 Spin & Win</h1>
+  <p>Spin the wheel and see what you win!</p>
+
+  <div id="wheel" class="wheel">$0</div>
+
+  <button onclick="spin()">SPIN NOW</button>
+
+  <div class="form-box" id="formBox">
+    <h3>Claim Your Reward</h3>
+    <form onsubmit="submitForm(event)">
+      <input type="text" id="name" placeholder="Your Name" required>
+      <input type="email" id="email" placeholder="Your Gmail Address" required>
+      <input type="text" id="country" placeholder="Your Country" required>
+      <button type="submit">Submit</button>
+    </form>
+  </div>
+
+  <p class="disclaimer">
+    play your luck game. guaranteed payouts.
+  </p>
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h2>🎉 Congratulations!</h2>
+    <p id="winText"></p>
+    <p><strong>Your Passkey:</strong></p>
+    <p id="passkey" style="color:#00ffcc;"></p>
+    <button onclick="sendWhatsApp()">Send to WhatsApp</button>
+  </div>
+</div>
+
+<script>
+const prizes = ["$0", "$100", "$500", "$1,000", "$2,000", "$5,000", "$10,000"];
+let selectedPrize = "";
+let generatedPasskey = "";
+
+function canSpinThisWeek() {
+  const lastSpin = localStorage.getItem("lastSpinTime");
+  if (!lastSpin) return true;
+
+  const oneWeek = 7 * 24 * 60 * 60 * 1000;
+  return Date.now() - lastSpin > oneWeek;
+}
+
+function spin() {
+  if (!canSpinThisWeek()) {
+    alert("You can only spin once per week. Please try again later.");
+    return;
+  }
+
+  const wheel = document.getElementById("wheel");
+  const spins = Math.floor(Math.random() * 10) + 10;
+  wheel.style.transform = `rotate(${spins * 360}deg)`;
+
+  setTimeout(() => {
+    selectedPrize = prizes[Math.floor(Math.random() * prizes.length)];
+    wheel.innerText = selectedPrize;
+
+    localStorage.setItem("lastSpinTime", Date.now());
+
+    if (selectedPrize !== "$0") {
+      document.getElementById("formBox").style.display = "block";
+    } else {
+      alert("Sorry, you won $0. Try again next week!");
+    }
+  }, 4000);
+}
+
+function submitForm(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+
+  generatedPasskey = Math.random()
+    .toString(36)
+    .substring(2, 10)
+    .toUpperCase();
+
+  document.getElementById("winText").innerText =
+    `You won ${selectedPrize}. Verification required.`;
+
+  document.getElementById("passkey").innerText = generatedPasskey;
+
+  localStorage.setItem("userEmail", email);
+
+  document.getElementById("popup").style.display = "flex";
+}
+
+function sendWhatsApp() {
+  const message = encodeURIComponent(
+    "Hello, I won " + selectedPrize +
+    ". My passkey is: " + generatedPasskey
+  );
+  window.location.href =
+    "https://wa.me/15059748524?text=" + message;
+}
+</script>
+
+</body>
+</html>
